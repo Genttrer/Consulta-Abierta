@@ -255,8 +255,13 @@ async function answer(t){
         },700);
         return;
       }
+    }else{
+      const errTxt=await r.text().catch(()=>"");
+      $("tr").innerHTML="<em>API "+r.status+":</em> "+errTxt.slice(0,120).replace(/</g,"&lt;");
     }
-  }catch(_){}
+  }catch(e){
+    $("tr").innerHTML="<em>Red:</em> "+String(e.message||e).replace(/</g,"&lt;");
+  }
   setBadge(false);
   const x=clean.toLowerCase();
   const cmd=/(\bdeja\b|dejes|tienes que|debes|simplemente|solo tienes|basta|para ya|es f[aá]cil)/.test(x);
