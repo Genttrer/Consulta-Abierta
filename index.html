@@ -4,12 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Consulta Abierta</title>
-<meta name="claude:search" content="Boceto jugable en vertical 9:16 de Consulta Abierta, un juego donde eres un psicólogo con tiempo límite para responder a pacientes con un secreto oculto. Incluye selector de 10 casos, sala de consulta con paciencia, confianza y estrés, animación de abandono con una F roja y pantalla de sesión resuelta. Estética oscura nocturna.">
 <style>
-:root{--bg:#0b1020;--bg2:#141b30;--card:#1a2340;--ink:#eef1fa;--mut:#8f9bb8;--amb:#f5a524;--esm:#2ecc8f;--red:#ff4757;--org:#ff8a3d;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1020;--bg2:#141b30;--card:#1a2340;--ink:#eef1fa;--mut:#8f9bb8}}
-:root[data-theme="dark"]{--bg:#0b1020;--ink:#eef1fa}
+:root{--bg:#0b1020;--bg2:#141b30;--card:#1a2340;--ink:#eef1fa;--mut:#8f9bb8;--amb:#f5a524;--esm:#2ecc8f;--red:#ff4757;--org:#ff8a3d}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:#05070f;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body{display:flex;justify-content:center;align-items:center;overflow:hidden}
@@ -17,7 +13,6 @@ body{display:flex;justify-content:center;align-items:center;overflow:hidden}
 .scr{position:absolute;inset:0;display:none;flex-direction:column;padding:14px}
 .scr.on{display:flex}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
-/* HOME */
 .top{display:flex;justify-content:space-between;align-items:center}
 h1{font-size:1.5rem;letter-spacing:.5px}h1 span{color:var(--amb)}
 .badge{font-size:.68rem;padding:4px 9px;border-radius:99px;background:#ffffff10;color:var(--mut);display:flex;gap:6px;align-items:center}
@@ -29,7 +24,6 @@ h1{font-size:1.5rem;letter-spacing:.5px}h1 span{color:var(--amb)}
 .cs .em{font-size:1.7rem}.cs b{font-size:.82rem;line-height:1.15}.cs small{color:var(--mut);font-size:.68rem}
 .cs p{font-size:.7rem;color:#c4cce2;line-height:1.25;flex:1}
 .cs .pt{align-self:flex-start;font-size:.66rem;color:var(--amb);background:#f5a52418;padding:2px 7px;border-radius:99px;margin-top:3px}
-/* ROOM */
 .hd{display:flex;align-items:center;gap:8px}
 .x{width:34px;height:34px;border-radius:10px;background:#ffffff12;font-size:1rem;flex:none}
 .hd .tt{flex:1;min-width:0;font-size:.82rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -59,7 +53,6 @@ h1{font-size:1.5rem;letter-spacing:.5px}h1 span{color:var(--amb)}
 .txt button{padding:0 16px;border-radius:12px;background:var(--esm);color:#06281a;font-weight:700}
 .demo{display:flex;gap:6px;justify-content:center;font-size:.62rem;color:var(--mut)}
 .demo button{background:none;text-decoration:underline;color:var(--mut);font-size:.62rem}
-/* CHAR */
 #char{transition:transform .9s cubic-bezier(.6,0,.9,.5);transform-origin:200px 330px}
 .leave #char{animation:shk .5s,out .9s .5s forwards}
 @keyframes shk{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
@@ -84,7 +77,6 @@ h1{font-size:1.5rem;letter-spacing:.5px}h1 span{color:var(--amb)}
 .sweat{display:none}.m-nervous .sweat{display:block}
 .m-shocked .pup{r:4}
 .obj{margin-top:6px;font-size:.72rem;color:var(--amb);background:#f5a52414;border-radius:10px;padding:6px 10px;line-height:1.25}
-/* OVERLAYS */
 .ov{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#05070fdd;backdrop-filter:blur(3px);z-index:5}
 .ov.on{display:flex}
 .F{font-size:min(62vw,calc(100dvh*.3));line-height:.9;font-weight:900;color:var(--red);text-shadow:0 0 40px #ff475799,0 6px 0 #7a0f1b;animation:fIn .7s cubic-bezier(.2,1.6,.4,1) both,fP 1.2s .7s infinite alternate}
@@ -103,14 +95,12 @@ h1{font-size:1.5rem;letter-spacing:.5px}h1 span{color:var(--amb)}
 <body>
 <main class="app" id="app">
 
-<!-- 1. SELECTOR -->
 <section class="scr on" id="home">
-  <div class="top"><h1>Consulta <span>Abierta</span></h1><div class="badge"><i></i>Simulación local</div></div>
+  <div class="top"><h1>Consulta <span>Abierta</span></h1><div class="badge" id="badge"><i></i>Simulación local</div></div>
   <p class="sub">Elige a tu paciente de esta noche. Cada uno esconde algo.</p>
   <div class="grid" id="grid"></div>
 </section>
 
-<!-- 2. SALA -->
 <section class="scr" id="room">
   <div class="hd"><button class="x" id="exit" aria-label="Salir">✕</button><div class="tt" id="rt"></div></div>
   <div class="obj" id="obj"></div>
@@ -125,13 +115,10 @@ h1{font-size:1.5rem;letter-spacing:.5px}h1 span{color:var(--amb)}
       <defs><radialGradient id="gl" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#ffb84d" stop-opacity=".55"/><stop offset="1" stop-color="#ffb84d" stop-opacity="0"/></radialGradient></defs>
       <rect x="0" y="352" width="400" height="68" fill="#0e1428"/>
       <circle cx="68" cy="120" r="110" fill="url(#gl)"/>
-      <!-- lámpara -->
       <rect x="64" y="140" width="8" height="212" fill="#6b5a3a"/><path d="M38 140 L98 140 L84 92 L52 92Z" fill="#ffc15e"/><ellipse cx="68" cy="352" rx="26" ry="6" fill="#4a3d26"/>
-      <!-- planta -->
       <path d="M322 352 L332 300 L372 300 L382 352Z" fill="#8a4b2e"/>
       <path d="M352 300 C330 250 320 230 330 200 C345 230 352 260 352 300Z M352 300 C370 260 388 240 392 214 C372 228 356 262 352 300Z M352 300 C352 250 350 220 358 190 C366 225 360 262 352 300Z" fill="#2c9c6b"/>
       <g id="seat">
-        <!-- sillón -->
         <rect x="108" y="252" width="184" height="110" rx="26" fill="#7b2d3f"/>
         <rect x="92" y="290" width="38" height="74" rx="16" fill="#8f3a4d"/><rect x="270" y="290" width="38" height="74" rx="16" fill="#8f3a4d"/>
         <g id="char">
@@ -163,9 +150,8 @@ h1{font-size:1.5rem;letter-spacing:.5px}h1 span{color:var(--amb)}
     <button class="mic" id="mic" aria-label="Hablar">🎙️</button>
     <button class="sm" id="snd2" aria-label="Voz del paciente">🔊</button>
   </div>
-  <div class="demo">Demo del boceto: <button id="dF">forzar abandono</button> · <button id="dW">forzar resuelta</button></div>
+  <div class="demo">Demo: <button id="dF">forzar abandono</button> · <button id="dW">forzar resuelta</button></div>
 
-  <!-- 3. CIERRES -->
   <div class="ov" id="fail"><div class="F">F</div><h2 style="color:var(--red)">SUSPENSO</h2><p>Abandonó la sala</p><button class="btn" id="retry">Reintentar</button><button class="btn g" id="back1">Casos</button></div>
   <div class="ov" id="win"><div class="stamp">SESIÓN RESUELTA</div><div class="sec"><small>SECRETO REVELADO</small><span id="secTx"></span></div><div class="ml" style="color:var(--mut)">Nota</div><div class="grade" id="gr">A</div><div style="margin-top:16px"><button class="btn" id="next">Siguiente paciente</button><button class="btn g" id="back2">Casos</button></div></div>
 </section>
@@ -197,13 +183,18 @@ const G=[
 const REF=["Si fuera tan fácil ya lo habría hecho.","No me diga qué hacer. Eso ya lo sé.","Qué fácil lo dice usted…"];
 const FIL=["Mmm… siga, por favor.","No sé si debería decir esto.","Nunca lo había contado así."];
 const $=id=>document.getElementById(id);
-let cur=0,S=null,tick=null,audio=true,rec=null;
+let cur=0,S=null,tick=null,audio=true,rec=null,hist=[];
+function setBadge(live){
+  const b=$("badge");
+  if(!b)return;
+  b.innerHTML=live?'<i style="background:var(--esm)"></i>IA en vivo':'<i></i>Simulación local';
+}
 $("grid").innerHTML=C.map((c,i)=>`<button class="cs" data-i="${i}"><span class="em">${c[0]}</span><b>${c[3]}</b><small>${c[1]}, ${c[2]}</small><p>${c[4]}</p><span class="pt">⏳ ${c[5]} s</span></button>`).join("");
 $("grid").onclick=e=>{const b=e.target.closest(".cs");if(b)start(+b.dataset.i)};
 function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id))}
 function mood(m){$("stage").className="stage m-"+m+($("room").classList.contains("leave")?" leave":"")+(S&&S.pa<S.max*.4?" low":"")}
 function start(i){
-  cur=i;const c=C[i];
+  cur=i;hist=[];const c=C[i];
   S={pa:c[5],max:c[5],tr:0,st:0,n:0,pause:true,done:false,mood:"neutral",stage:0};setObj();
   $("room").classList.remove("leave");$("stage").classList.remove("leave");
   ["fail","win"].forEach(x=>$(x).classList.remove("on"));
@@ -231,10 +222,43 @@ function say(t,m){
   clearTimeout(tm);tm=setTimeout(()=>{if(S.done)return;mood(m||"neutral");S.pause=false},Math.min(2600,700+t.length*45));
 }
 function setObj(){$("obj").innerHTML="🎯 <b>Objetivo:</b> "+G[cur][0]+"<br>"+(S.stage?"✅ Secreto descubierto: propón un primer paso concreto.":"🔍 No se lo ordenes: descubre qué hay detrás.")}
-function answer(t){
-  if(S.done||!t.trim())return;
-  S.pause=true;$("tr").innerHTML="<em>Tú:</em> "+t.replace(/</g,"&lt;");mood("neutral");S.n++;
-  const x=t.toLowerCase().trim(),g=G[cur];
+async function answer(t){
+  const clean=(t||"").trim();
+  if(!S||S.done||!clean)return;
+  S.pause=true;$("tr").innerHTML="<em>Tú:</em> "+clean.replace(/</g,"&lt;");mood("neutral");S.n++;
+  const c=C[cur],g=G[cur];
+  try{
+    const r=await fetch("/api/chat",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        patient:{name:c[1],age:c[2],title:c[3],superficial:c[4],goal:g[0],secret:c[6]},
+        message:clean,
+        history:hist,
+        state:{trust:S.tr,stress:S.st,stage:S.stage,turns:S.n}
+      })
+    });
+    if(r.ok){
+      const d=await r.json();
+      if(d&&d.reply){
+        setBadge(true);
+        S.tr=Math.max(0,Math.min(100,S.tr+(Number(d.trustDelta)||0)));
+        S.st=Math.max(0,Math.min(100,S.st+(Number(d.stressDelta)||0)));
+        if((Number(d.trustDelta)||0)>0)S.pa=Math.min(S.max,S.pa+S.max*0.15);
+        hist.push({role:"user",text:clean},{role:"model",text:String(d.reply)});
+        paint();
+        setTimeout(()=>{
+          if(S.done)return;
+          if(S.st>=100)return fail();
+          if(d.resolved&&S.n>=3){mood("happy");return win()}
+          say(String(d.reply),d.mood||"neutral");
+        },700);
+        return;
+      }
+    }
+  }catch(_){}
+  setBadge(false);
+  const x=clean.toLowerCase();
   const cmd=/(\bdeja\b|dejes|tienes que|debes|simplemente|solo tienes|basta|para ya|es f[aá]cil)/.test(x);
   const emp=/(entiendo|comprendo|siento|dif[ií]cil|normal|estoy aqu[ií]|te escucho|cu[eé]ntame|cuenta|gracias|no est[aá]s solo|no pasa nada|te creo)/.test(x);
   const q=/\?|^(qu[eé]|c[oó]mo|por qu[eé]|cu[aá]ndo|cu[aá]l|desde|d[oó]nde)/.test(x);
@@ -249,7 +273,7 @@ function answer(t){
     S.pa=Math.min(S.max,S.pa+S.max*(emp||q?.3:.05));
     if(S.tr>=45&&(cause||q)){S.stage=1;line=g[2];m="sad";setObj()}
     else if(S.tr>=45){line="Siento que estoy cerca de decir algo… pregúnteme.";m="nervous"}
-    else{line=S.n<C[cur][7].length?C[cur][7][S.n]:FIL[S.n%FIL.length];m=emp||q?"neutral":"sad"}
+    else{line=S.n<c[7].length?c[7][S.n]:FIL[S.n%FIL.length];m=emp||q?"neutral":"sad"}
   }else{
     if(plan){S.plans=(S.plans||0)+1;S.tr=Math.min(100,S.tr+(emp?18:12));S.st=Math.max(0,S.st-8);S.pa=Math.min(S.max,S.pa+S.max*.25);
       if(S.tr>=60){ok=true}else{line="Lo intentaré… pero aún no me fío del todo.";m="nervous"}}
@@ -257,20 +281,6 @@ function answer(t){
   }
   paint();
   setTimeout(()=>{if(ok){mood("happy");return win()}say(line,m)},900);
-}
-function answerOld(t){
-  if(S.done||!t.trim())return;
-  S.pause=true;$("tr").innerHTML="<em>Tú:</em> "+t.replace(/</g,"&lt;");mood("neutral");
-  const good=t.trim().split(/\s+/).length>=4;S.n++;
-  if(good){S.tr=Math.min(100,S.tr+24);S.st=Math.max(0,S.st-12);S.pa=Math.min(S.max,S.pa+S.max*.35)}
-  else{S.tr+=5;S.st=Math.min(100,S.st+14)}
-  paint();
-  setTimeout(()=>{
-    if(S.tr>=100)return win();
-    const L=C[cur][7];
-    const m=good?(S.tr>60?"happy":"sad"):"angry";
-    say(good&&S.n<L.length?L[S.n]:FIL[S.n%FIL.length],m);
-  },900);
 }
 function fail(){
   if(S.done)return;S.done=true;clearInterval(tick);speechSynthesis&&speechSynthesis.cancel();
@@ -284,7 +294,6 @@ function win(){
   const g=S.st<25&&S.pa>S.max*.5?"S":S.st<60?"A":"B";$("gr").textContent=g;
   setTimeout(()=>$("win").classList.add("on"),700);
 }
-/* controles */
 $("mic").onclick=()=>{
   if(!S||S.done)return;
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
