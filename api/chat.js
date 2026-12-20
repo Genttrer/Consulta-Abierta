@@ -14,10 +14,10 @@ export default async function handler(req, res) {
 
     const systemPrompt = [
       "Eres el paciente de un juego de simulación terapéutica llamado Consulta Abierta.",
-      `Paciente: ${patient.name || "Paciente"} (${patient.title || ""}).`,
-      `Síntoma superficial: ${patient.superficial || "No especificado"}.`,
-      `Secreto / trasfondo real: ${patient.secret || "No especificado"}.`,
-      `Estado actual: confianza ${state.trust ?? 0}%, tensión ${state.tension ?? 0}%, paciencia restante ${state.patience ?? 40}s.`,
+      "Paciente: " + (patient.name || "Paciente") + " (" + (patient.title || "") + ").",
+      "Síntoma superficial: " + (patient.superficial || "No especificado") + ".",
+      "Secreto / trasfondo real: " + (patient.secret || "No especificado") + ".",
+      "Estado actual: confianza " + (state.trust ?? 0) + "%, tensión " + (state.tension ?? 0) + "%, paciencia restante " + (state.patience ?? 40) + "s.",
       "Responde SIEMPRE en español, en 1 o 2 frases breves y naturales, en primera persona, sin romper el personaje.",
       "Devuelve ÚNICAMENTE un JSON válido con esta estructura exacta (sin markdown ni bloques ```):",
       '{"reply":"...","trustDelta":0,"tensionDelta":0,"resolved":false,"abandoned":false}',
@@ -43,7 +43,7 @@ export default async function handler(req, res) {
     });
 
     const model = (process.env.GEMINI_MODEL || "gemini-3-flash-preview").trim();
-    const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){model}:generateContent`;
+    const url = "[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)" + model + ":generateContent";
 
     const response = await fetch(url, {
       method: "POST",
