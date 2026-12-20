@@ -9,69 +9,112 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { patient, message, history = [], state = {} } = req.body || {};
-    const userMsg = String(message || "").trim();
-    if (!patient || !userMsg) {
-      return res.status(400).json({ error: "Missing patient or message" });
-    }
+    const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
+    const { patient = {}, message = "", history = [], state = {} } = body;
 
     const systemPrompt = [
-      "Eres un paciente en el juego 'Consulta Abierta'. Responde SIEMPRE en español, en 1 o 2 frases cortas, naturales y de tono oral.",
-      `Paciente: ${patient.name} (${patient.age}), caso '${patient.title}'.`,
-      `Problema: ${patient.superficial}`,
-      `Objetivo del psicólogo: ${patient.goal || "Avanzar hacia un cambio real"}`,
-      `Secreto / resolución profunda (NO la sueltes de golpe): ${patient.secret}`,
-      `Estado: confianza=${state.trust ?? 0}%, estrés=${state.stress ?? 0}%, etapa=${state.stage ?? 0}, turnos=${state.turns ?? 0}.`,
-      "Reglas: responde directamente a lo que acaba de decir el psicólogo; si da órdenes secas tipo 'deja de fumar y ya', rebátelo con resistencia y sube stressDelta; solo pon resolved=true si hubo empatía, progreso y un plan concreto.",
-      'Devuelve SOLO JSON válido: {"reply":"...","mood":"neutral|happy|sad|angry|shocked|nervous","trustDelta":0,"stressDelta":0,"resolved":false}'
+      "Eres el paciente de un juego de simulación terapéutica llamado Consulta Abierta.",
+      `Paciente: ${patient.name || "Paciente"} (${patient.title || ""}).`,
+      `Síntoma superficial: ${patient.superficial || "No especificado"}.`,
+      `Secreto / trasfondo real: ${patient.secret || "No especificado"}.`,
+      `Estado actual: confianza ${state.trust ?? 0}%, tensión ${state.tension ?? 0}%, paciencia restante ${state.patience ?? 40}s.`,
+      "Responde SIEMPRE en español, en 1 o 2 frases breves y naturales, en primera persona, sin romper el personaje.",
+      "Devuelve ÚNICAMENTE un JSON válido con esta estructura exacta (sin markdown ni bloques ```):",
+      '{"reply":"...","trustDelta":0,"tensionDelta":0,"resolved":false,"abandoned":false}',
+      "trustDelta y tensionDelta deben ser números enteros entre -20 y 20."
     ].join("\n");
 
-    const contents = [
-      ...history.slice(-8).map((m) => ({
-        role: m.role === "user" ? "user" : "model",
-        parts: [{ text: String(m.text || "") }]
-      })),
-      { role: "user", parts: [{ text: userMsg }] }
-    ];
+    const contents = [];
 
-    const url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
-    const r = await fetch(url, {
+    if (Array.isArray(history)) {
+      for (const turn of history.slice(-10)) {
+        if (!turn || !turn.text) continue;
+        const role = turn.role === "user" || turn.sender === "user" ? "user" : "model";
+        contents.push({
+          role,
+          parts: [{ text: String(turn.text) }]
+        });
+      }
+    }
+
+    contents.push({
+      role: "user",
+      parts: [{ text: String(message || "Hola") }]
+    });
+
+    const model = (process.env.GEMINI_MODEL || "gemini-3-flash-preview").trim();
+    const url = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){model}:generateContent`;
+
+    const response = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "x-goog-api-key": apiKey
       },
       body: JSON.stringify({
-        system_instruction: { parts: [{ text: systemPrompt }] },
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        },
         contents,
         generationConfig: {
-          responseMimeType: "application/json",
-          temperature: 0.9
+          temperature: 0.75,
+          responseMimeType: "application/json"
         }
       })
     });
 
-    if (!r.ok) {
-      const errText = await r.text();
-      return res.status(r.status).json({ error: errText });
+    const rawText = await response.text();
+
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: rawText,
+        model
+      });
     }
 
-    const data = await r.json();
-    const raw = (data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}")
-      .replace(/^```json\s*/i, "")
-      .replace(/```$/i, "")
-      .trim();
-    const parsed = JSON.parse(raw);
+    let data = {};
+    try {
+      data = JSON.parse(rawText);
+    } catch {
+      return res.status(502).json({ error: "Invalid JSON from Gemini", raw: rawText });
+    }
 
-    const validMoods = new Set(["neutral", "happy", "sad", "angry", "shocked", "nervous"]);
+    const candidateText =
+      data?.candidates?.[0]?.content?.parts
+        ?.map((p) => p?.text || "")
+        .join("")
+        .trim() || "";
+
+    let parsed = null;
+    try {
+      const cleaned = candidateText
+        .replace(/^```json\s*/i, "")
+        .replace(/^```\s*/i, "")
+        .replace(/\s*```$/i, "")
+        .trim();
+      parsed = JSON.parse(cleaned);
+    } catch {
+      parsed = {
+        reply: candidateText || "Me cuesta ponerlo en palabras ahora mismo...",
+        trustDelta: 0,
+        tensionDelta: 0,
+        resolved: false,
+        abandoned: false
+      };
+    }
+
     return res.status(200).json({
-      reply: String(parsed.reply || "No sé qué decirte."),
-      mood: validMoods.has(parsed.mood) ? parsed.mood : "nervous",
-      trustDelta: Math.max(-25, Math.min(25, Number(parsed.trustDelta) || 0)),
-      stressDelta: Math.max(-25, Math.min(25, Number(parsed.stressDelta) || 0)),
-      resolved: Boolean(parsed.resolved)
+      source: "gemini",
+      model,
+      reply: String(parsed.reply || "..."),
+      trustDelta: Number(parsed.trustDelta) || 0,
+      tensionDelta: Number(parsed.tensionDelta) || 0,
+      resolved: Boolean(parsed.resolved),
+      abandoned: Boolean(parsed.abandoned)
     });
   } catch (err) {
-    return res.status(500).json({ error: err.message || "AI error" });
+    return res.status(500).json({
+      error: err?.message || "Unexpected server error"
+    });
   }
 }
